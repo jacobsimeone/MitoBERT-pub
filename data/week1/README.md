@@ -16,8 +16,15 @@ Task 2:
 1. Use these 10 files to generate statistics using Biopython
 
 2. Save into a CSV this info
-     At the very least the columns should be as detailed as (1. filename, 2. length, 3. GC percentage, 4.N percentage, A%, T%, C%, G%)
+     At the very least the columns should be as detailed as (1. filename, 2. length, 3. GC%, 4.N%, A%, T%, C%, G%)
 
-3. Generate plots of this data
-     At the very least, include stuff like 1. a barplot, stacked barplot, lineplot
+Task 3:
+
+1. Generate plots of this data
+     At the very least, include simple stuff like 1. a barplot, stacked barplot, lineplot
+        In these you are just comparing files vs feature (length, gc, whatever)
+
+
+     Also include pairwise plots, where you are comparing two features
+        Ex. Scatter plot where one axis is length and another is GC%
 
