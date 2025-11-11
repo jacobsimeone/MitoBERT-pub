@@ -2,6 +2,11 @@ Week 2 work:
 
 Want to do several changes and tests on the py code we have. I will give you some rough examples but you should be doing this on your own and just using this stuff as a reference on what to include
 
+Also, feel free to work ahead or add other stuff we might need, here are a few guides to look over:
+https://medium.com/data-and-beyond/complete-guide-to-building-bert-model-from-sratch-3e6562228891
+https://towardsdatascience.com/a-complete-guide-to-bert-with-code-9f87602e4a11/
+https://www.analyticsvidhya.com/blog/2023/06/step-by-step-bert-implementation-guide/
+
 1. Run DNA through the current BERT and see what it outputs, examine what happens and why
 
 Rough example:
