@@ -75,3 +75,11 @@ Identify Gaps:
 What do neither paper address that's important for mitochondrial DNA?
 What evaluation would prove MitoBERT works specifically for mtDNA applications?
 What biological knowledge about mtDNA might require special handling not mentioned in either paper?
+
+Part 5:
+
+Here is a more recent paper on DNABERT: https://arxiv.org/pdf/2306.15006
+
+Why did they move away from K-mer to BPE?
+
+What should we know about BPE and how they used it for our own implementation? (be detailed)
