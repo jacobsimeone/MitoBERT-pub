@@ -1,9 +1,10 @@
 import pandas as pd
+from Bio import SeqIO
 
 # Author Atul Phadke
 # Date: 2025-11-07
 
-fastq_files = [
+fasta_files = [
     "apis_mellifera.fasta",
     "bos_taurus.fasta",
     "canis_lupus_familiaris.fasta",
@@ -16,13 +17,14 @@ fastq_files = [
     "sus_scrofa.fasta",
 ]
 
-def computer_stats(sequence):
-    length = len(sequence)
-    n_content = (sequence.count("N") / length) * 100
-    a_content = (sequence.count("A") / length) * 100
-    t_content = (sequence.count("T") / length) * 100
-    c_content = (sequence.count("C") / length) * 100
-    g_content = (sequence.count("G") / length) * 100
+def compute_stats(sequence):
+    seq_str = str(sequence).upper()
+    length = len(seq_str)
+    n_content = (seq_str.count("N") / length) * 100
+    a_content = (seq_str.count("A") / length) * 100
+    t_content = (seq_str.count("T") / length) * 100
+    c_content = (seq_str.count("C") / length) * 100
+    g_content = (seq_str.count("G") / length) * 100
 
     gc_content = c_content + g_content
     return length, gc_content, n_content, a_content, t_content, c_content, g_content
@@ -38,14 +40,13 @@ data = {
     "g_content": []
 }
 
-for fastq_file in fastq_files:
-    with open(fastq_file, "r") as file:
-        content = file.read()
-    sequence = content.split("\n")[1]
+for fasta_file in fasta_files:
+    record = next(SeqIO.parse(fasta_file, "fasta"))
+    sequence = record.seq
 
-    length, gc_content, n_content, a_content, t_content, c_content, g_content = computer_stats(sequence)
+    length, gc_content, n_content, a_content, t_content, c_content, g_content = compute_stats(sequence)
     
-    data["filename"].append(fastq_file)
+    data["filename"].append(fasta_file)
     data["length"].append(length)
     data["gc_content"].append(gc_content)
     data["n_content"].append(n_content)
