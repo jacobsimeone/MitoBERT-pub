@@ -13,8 +13,8 @@ from Bio import SeqIO
 #Config
 
 CONFIG = {
-    "tokenizer_path": "data/week2/mitobert_tokenizer.json",
-    "fasta_path": "data/week2/human_mtdna_1000.fasta",
+    "tokenizer_path": "data/mitobert_tokenizer.json",
+    "fasta_path": "data/human_mtdna_1000.fasta",
     "max_length": 512,
     "batch_size": 8,
     "learning_rate": 5e-5,
