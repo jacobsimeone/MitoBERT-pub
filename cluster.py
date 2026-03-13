@@ -4,8 +4,10 @@ Performs PCA + KMeans and UMAP + OPTICS clustering on embeddings.
 
 Usage:
     python cluster.py mitobert_embeddings.npy
-    python cluster.py path/to/embeddings.npy --n_clusters 5
+    python cluster.py path/to/embeddings.npy --n_clusters 5 --fasta data/human_mtdna_1000.fasta
 
+Author: Jacob
+Date: Spring 2026
 """
 
 import argparse
@@ -15,6 +17,7 @@ import matplotlib.pyplot as plt
 from sklearn.decomposition import PCA
 from sklearn.cluster import KMeans, OPTICS
 from sklearn.preprocessing import StandardScaler
+from Bio import SeqIO
 
 try:
     import umap
@@ -28,8 +31,10 @@ except ImportError:
 def parse_args():
     parser = argparse.ArgumentParser(description="Cluster MitoBERT embeddings")
     parser.add_argument("embeddings", type=str, help="Path to .npy embeddings file")
+    parser.add_argument("--fasta", type=str, default="data/human_mtdna_1000.fasta", help="Path to FASTA file")
     parser.add_argument("--n_clusters", type=int, default=5, help="Number of clusters for KMeans (default: 5)")
     parser.add_argument("--min_samples", type=int, default=10, help="Min samples for OPTICS (default: 10)")
+    parser.add_argument("--max_sequences", type=int, default=500, help="Max sequences to use (default: 500)")
     return parser.parse_args()
 
 
@@ -48,7 +53,50 @@ def create_output_dirs(npy_path):
     return output_dir, pca_dir, umap_dir
 
 
-def run_pca_kmeans(embeddings, n_clusters, output_dir):
+def load_sequences(fasta_path, max_sequences):
+    """Load sequences from FASTA file."""
+    records = []
+    
+    for record in SeqIO.parse(fasta_path, "fasta"):
+        if "Homo sapiens" in record.description:
+            seq = str(record.seq).upper()
+            if seq.count('N') / len(seq) < 0.01:
+                records.append(record)
+                if len(records) >= max_sequences:
+                    break
+    
+    print(f"Loaded {len(records)} sequences from FASTA")
+    return records
+
+
+def save_cluster_sequences(records, labels, output_dir, method_name):
+    """Save sequences for each cluster to separate FASTA files."""
+    unique_labels = np.unique(labels)
+    
+    for cluster_id in unique_labels:
+        # Handle noise cluster for OPTICS
+        if cluster_id == -1:
+            cluster_name = "noise"
+        else:
+            cluster_name = f"cluster{cluster_id}"
+        
+        cluster_dir = os.path.join(output_dir, cluster_name)
+        os.makedirs(cluster_dir, exist_ok=True)
+        
+        # Get indices for this cluster
+        indices = np.where(labels == cluster_id)[0]
+        
+        # Save sequences to FASTA
+        fasta_path = os.path.join(cluster_dir, f"{cluster_name}_sequences.fasta")
+        cluster_records = [records[i] for i in indices]
+        
+        with open(fasta_path, "w") as f:
+            SeqIO.write(cluster_records, f, "fasta")
+        
+        print(f"  {cluster_name}: {len(cluster_records)} sequences -> {fasta_path}")
+
+
+def run_pca_kmeans(embeddings, n_clusters, output_dir, records):
     """Run PCA dimensionality reduction and KMeans clustering."""
     print("\n--- PCA + KMeans ---")
     
@@ -98,10 +146,14 @@ def run_pca_kmeans(embeddings, n_clusters, output_dir):
     np.save(pca_path, pca_result)
     print(f"Saved: {pca_path}")
     
+    # Save sequences for each cluster
+    print("Saving cluster sequences...")
+    save_cluster_sequences(records, labels, output_dir, "kmeans")
+    
     return pca_result, labels
 
 
-def run_umap_optics(embeddings, min_samples, output_dir):
+def run_umap_optics(embeddings, min_samples, output_dir, records):
     """Run UMAP dimensionality reduction and OPTICS clustering."""
     print("\n--- UMAP + OPTICS ---")
     
@@ -159,6 +211,10 @@ def run_umap_optics(embeddings, min_samples, output_dir):
     np.save(umap_path, umap_result)
     print(f"Saved: {umap_path}")
     
+    # Save sequences for each cluster
+    print("Saving cluster sequences...")
+    save_cluster_sequences(records, labels, output_dir, "optics")
+    
     return umap_result, labels
 
 
@@ -174,14 +230,26 @@ def main():
     embeddings = np.load(args.embeddings)
     print(f"Shape: {embeddings.shape}")
     
+    # Load sequences
+    print(f"\nLoading sequences from {args.fasta}...")
+    records = load_sequences(args.fasta, args.max_sequences)
+    
+    # Check that embeddings and sequences match
+    if len(records) != embeddings.shape[0]:
+        print(f"WARNING: {len(records)} sequences but {embeddings.shape[0]} embeddings")
+        print(f"Using first {min(len(records), embeddings.shape[0])} of each")
+        n = min(len(records), embeddings.shape[0])
+        records = records[:n]
+        embeddings = embeddings[:n]
+    
     # Create output directories
     output_dir, pca_dir, umap_dir = create_output_dirs(args.embeddings)
     
     # Run PCA + KMeans
-    run_pca_kmeans(embeddings, args.n_clusters, pca_dir)
+    run_pca_kmeans(embeddings, args.n_clusters, pca_dir, records)
     
     # Run UMAP + OPTICS
-    run_umap_optics(embeddings, args.min_samples, umap_dir)
+    run_umap_optics(embeddings, args.min_samples, umap_dir, records)
     
     print("\n" + "=" * 60)
     print("Done!")
