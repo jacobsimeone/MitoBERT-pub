@@ -1,36 +1,44 @@
+# MitoBERT
 
-**MitoBERT** is a research project led by the Bioinformatics Division at Northeastern University AI Club, focused on developing a BERT-style transformer model trained on **mitochondrial DNA**.  
-The goal is to create sequence embeddings that capture biologically meaningful patterns in mtDNA and enable new discoveries in genomics and molecular biology.
+A BERT-style transformer model trained on human mitochondrial DNA sequences using masked language modeling.
 
----
+## What This Is
 
-##Project Overview
-- Train a transformer encoder on mitochondrial DNA sequences using masked language modeling.  
-- Evaluate learned embeddings using clustering, dimensionality reduction, and motif analysis.  
-- Compare MitoBERT’s performance with existing DNA-language models (e.g., DNABERT, GenomeBERT, Nucleotide Transformer).
+MitoBERT learns sequence embeddings from human mitochondrial genomes. The goal is to capture biologically meaningful patterns in mtDNA for downstream tasks like:
+- Pathogenic variant classification
+- Haplogroup prediction
+- Population structure analysis
 
----
+This is a student research project led by the Bioinformatics Division at Northeastern University AI Club.
 
-##Repository Structure
-/data → Datasets, cleaning, tokenization scripts
-/model → Transformer architecture and training code
-/evaluation → Clustering, metrics, and visualization notebooks
-/docs → Meeting notes, research summaries, and figures
+## Project Status
 
-
----
-
-## Team Divisions
-| Division | Focus |
+| Component | Status |
 |-----------|--------|
-| **Data & Benchmarking** | Data collection, preprocessing, evaluation, and benchmarking |
-| **Modeling** | Transformer design, training, and optimization |
-| **Research & Communication** | Literature review, documentation, and presentation materials |
+| Data pipeline | Complete |
+| BPE tokenizer | Complete |
+| Model architecture | Complete |
+| Training loop | Complete |
+| Embedding extraction | Complete |
+| Clustering analysis | In progress |
+| Pathogenicity prediction | Planned |
 
----
+## Quick Start
+```bash
+git clone https://github.com/jacobsimeone/MitoBERT.git
+cd MitoBERT
+python -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
 
-## Getting Started
-1. Clone the repository  
-   ```bash
-   git clone https://github.com/<yourusername>/MitoBERT.git
-   cd MitoBERT
+python train.py
+python visualize_embeddings.py
+python cluster.py mitobert_embeddings.npy
+```
+
+## Team
+
+| Division | Focus |
+|----------|-------|
+| Data & Benchmarking | Data collection, preprocessing, evaluation |
+| Modeling | Architecture design, training, optimization |
